@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>QQ Venice — 沉沒中的威尼斯</title>
+<style>
+/* ===== 基礎設定 ===== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --cream:#f6efe3;      /* 背景米色 */
+  --ink:#2b2118;        /* 主文字 */
+  --ink-soft:#6b5d4d;   /* 次要文字 */
+  --nat:#2e9e6b;        /* 自然因素 綠 */
+  --hum:#d2503c;        /* 人為因素 紅 */
+  --thr:#e0912a;        /* 威脅數據 橘 */
+  --line:#d8cbb6;
+  --card:#fffaf1;
+  --px:0.8;             /* 1 cm = 0.8 px（SVG 座標） */
+}
+html,body{margin:0;padding:0}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.6;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 14px 48px}
+@media(max-width:560px){.wrap{padding:12px 8px 40px}.stage{border-radius:12px}}
+
+/* ===== 標題 ===== */
+header{text-align:center;margin-bottom:14px}
+h1{
+  margin:0;
+  font-size:clamp(34px,7vw,64px);
+  letter-spacing:-.02em;
+  font-weight:800;
+  line-height:1;
+}
+h1 .qq{color:var(--hum);display:inline-block}
+.tagline{margin:8px 0 0;color:var(--ink-soft);font-size:clamp(13px,3vw,17px)}
+
+/* ===== 場景 ===== */
+.stage{
+  position:relative;
+  background:var(--card);
+  border:2px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 6px 22px rgba(60,40,20,.09);
+}
+#scene{display:block;width:100%;height:auto}
+
+/* 場景右上角的讀數 */
+.readout{
+  position:absolute;top:10px;left:10px;
+  background:rgba(255,250,241,.93);
+  border:2px solid var(--line);
+  border-radius:12px;
+  padding:7px 12px 8px;
+  min-width:124px;
+  backdrop-filter:blur(3px);
+}
+.readout .lbl{font-size:10px;letter-spacing:.09em;color:var(--ink-soft);text-transform:uppercase;font-weight:700}
+.readout .val{font-size:clamp(26px,5.4vw,38px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.readout .val small{font-size:.44em;font-weight:700;margin-left:2px;color:var(--ink-soft)}
+.readout .sub{font-size:11px;color:var(--ink-soft);margin-top:3px;min-height:1.2em}
+
+/* 右上角的模式徽章（22 小時 / 淹水次數） */
+.badges{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.badge{
+  background:rgba(43,33,24,.88);color:#fff;
+  border-radius:10px;padding:6px 11px;
+  font-size:clamp(11px,2.5vw,14px);font-weight:700;
+  font-variant-numeric:tabular-nums;
+  display:none;
+}
+.badge.on{display:block;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ===== 說明卡 ===== */
+.card{
+  margin-top:14px;
+  background:var(--card);
+  border:2px solid var(--line);
+  border-left-width:8px;
+  border-radius:14px;
+  padding:14px 16px;
+  min-height:128px;
+}
+.card.nat{border-left-color:var(--nat)}
+.card.hum{border-left-color:var(--hum)}
+.card.thr{border-left-color:var(--thr)}
+.card.idle{border-left-color:var(--line)}
+.card .eyebrow{font-size:11px;letter-spacing:.1em;font-weight:800;text-transform:uppercase;color:var(--ink-soft)}
+.card h2{margin:2px 0 1px;font-size:clamp(19px,4.2vw,27px);font-weight:800;line-height:1.2}
+.card .zhname{font-size:clamp(13px,3vw,16px);color:var(--ink-soft);font-weight:700;margin-bottom:7px}
+.card p{margin:0 0 7px;font-size:clamp(14px,3.1vw,16.5px)}
+.card .effect{
+  display:inline-block;background:#efe5d4;border-radius:8px;
+  padding:3px 10px;font-size:clamp(12px,2.8vw,14px);font-weight:800;
+}
+.card .src{font-size:11.5px;color:var(--ink-soft);margin-top:8px}
+
+/* 水位組成拆解列 */
+.breakdown{
+  margin-top:10px;background:var(--card);border:2px solid var(--line);
+  border-radius:12px;padding:10px 14px;
+  font-size:clamp(12.5px,2.9vw,15px);
+  font-variant-numeric:tabular-nums;
+  min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;
+}
+.breakdown .term{font-weight:700;padding:1px 7px;border-radius:6px;background:#efe5d4}
+.breakdown .term.nat{background:#dbf0e5;color:#1d6a47}
+.breakdown .term.hum{background:#fadfd9;color:#9c3425}
+.breakdown .term.thr{background:#fbecd3;color:#8e5810}
+.breakdown .eq{font-weight:800}
+.breakdown .muted{color:var(--ink-soft)}
+
+/* ===== 按鈕區 ===== */
+.groups{margin-top:16px;display:grid;gap:12px}
+@media(min-width:900px){.groups{grid-template-columns:1fr 1fr}
+  .grp[data-g="thr"]{grid-column:1/-1}}
+.grp{
+  border:2px solid var(--line);border-radius:14px;
+  padding:10px 12px 12px;background:var(--card);
+}
+.grp h3{
+  margin:0 0 9px;font-size:12px;letter-spacing:.11em;font-weight:800;text-transform:uppercase;
+  display:flex;align-items:center;gap:7px;
+}
+.grp h3::before{content:"";width:11px;height:11px;border-radius:50%;flex:none}
+.grp[data-g="nat"] h3{color:var(--nat)} .grp[data-g="nat"] h3::before{background:var(--nat)}
+.grp[data-g="hum"] h3{color:var(--hum)} .grp[data-g="hum"] h3::before{background:var(--hum)}
+.grp[data-g="thr"] h3{color:var(--thr)} .grp[data-g="thr"] h3::before{background:var(--thr)}
+.btns{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.grp[data-g="thr"] .btns{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+
+button.f{
+  font:inherit;cursor:pointer;text-align:left;
+  min-height:58px;padding:9px 12px;
+  border:2px solid var(--line);border-radius:11px;
+  background:#fff;color:var(--ink);
+  transition:transform .12s ease,box-shadow .12s ease,background .18s,border-color .18s,color .18s;
+  display:flex;flex-direction:column;justify-content:center;gap:1px;
+}
+button.f .en{font-weight:800;font-size:clamp(13px,3vw,15.5px);line-height:1.15}
+button.f .zh{font-size:clamp(11px,2.6vw,12.5px);opacity:.72;line-height:1.15}
+button.f:hover{transform:translateY(-2px);box-shadow:0 5px 14px rgba(60,40,20,.14)}
+button.f:active{transform:translateY(0) scale(.98)}
+button.f[aria-pressed="true"]{color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(60,40,20,.2)}
+.grp[data-g="nat"] button.f[aria-pressed="true"]{background:var(--nat)}
+.grp[data-g="hum"] button.f[aria-pressed="true"]{background:var(--hum)}
+.grp[data-g="thr"] button.f[aria-pressed="true"]{background:var(--thr)}
+.grp[data-g="thr"] button.f .en{font-size:clamp(15px,3.6vw,19px)}
+
+.toolbar{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+button.reset{
+  font:inherit;font-weight:800;cursor:pointer;
+  min-height:48px;padding:10px 22px;border-radius:11px;
+  border:2px solid var(--ink);background:transparent;color:var(--ink);
+  transition:background .18s,color .18s,transform .12s;
+}
+button.reset:hover{background:var(--ink);color:var(--cream);transform:translateY(-2px)}
+button.reset:active{transform:translateY(0) scale(.98)}
+.hint{font-size:12.5px;color:var(--ink-soft);max-width:60ch}
+
+footer{margin-top:22px;border-top:2px solid var(--line);padding-top:12px;font-size:11.5px;color:var(--ink-soft)}
+footer b{color:var(--ink)}
+footer ul{margin:5px 0 0;padding-left:18px}
+footer li{margin-bottom:2px}
+
+/* 無障礙 */
+button:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1><span class="qq">QQ</span> Venice</h1>
+  <p class="tagline">沉沒中的威尼斯 — 點下方按鈕，看自然與人為因素如何把這座城市壓進水裡（效果可疊加）</p>
+</header>
+
+<!-- ============================================================
+     主場景（SVG）
+     座標系統：viewBox 0 0 1000 620
+     水位換算：1 cm = 0.8 px，水面 y = 512 - 水位cm * 0.8
+       水位   0 cm → y=512（平均海平面，水面低於廣場）
+       水位  90 cm → y=440（剛好淹到廣場地面，開始淹水）
+       水位 194 cm → y=357（1966 史上最高）
+     城市下陷：cityGroup 整組往下平移 下陷cm * 0.8 px
+     ============================================================ -->
+<div class="stage">
+<svg id="scene" viewBox="0 0 1120 620" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="卡通威尼斯場景：水位會隨選取的因素上升，城市會下陷">
+  <defs>
+    <linearGradient id="gSkyDay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a8ddf0"/><stop offset="100%" stop-color="#f3ead6"/>
+    </linearGradient>
+    <linearGradient id="gSkyStorm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#43505e"/><stop offset="100%" stop-color="#8e9aa4"/>
+    </linearGradient>
+    <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5fb3cc"/><stop offset="100%" stop-color="#215a73"/>
+    </linearGradient>
+    <linearGradient id="gFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bfe0ea"/><stop offset="100%" stop-color="#8dc2d4"/>
+    </linearGradient>
+    <clipPath id="clipScene"><rect x="0" y="0" width="1120" height="620"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#clipScene)">
+
+  <!-- ========== 天空 ========== -->
+  <rect x="0" y="0" width="1140" height="360" fill="url(#gSkyDay)"/>
+  <rect id="skyStorm" x="0" y="0" width="1140" height="360" fill="url(#gSkyStorm)" opacity="0" style="transition:opacity .8s"/>
+  <!-- 暖化霾色 -->
+  <rect id="skyHaze" x="0" y="0" width="1140" height="360" fill="#e8893a" opacity="0" style="transition:opacity .8s"/>
+
+  <!-- 太陽 -->
+  <g id="sun" style="transition:opacity .8s">
+    <circle cx="845" cy="92" r="34" fill="#ffd34d"/>
+    <circle cx="845" cy="92" r="46" fill="#ffd34d" opacity=".25"/>
+  </g>
+
+  <!-- 白雲 -->
+  <g id="clouds" fill="#fffdf7" style="transition:opacity .8s">
+    <g opacity=".95">
+      <ellipse cx="200" cy="80" rx="46" ry="23"/><ellipse cx="236" cy="72" rx="34" ry="26"/><ellipse cx="166" cy="86" rx="30" ry="18"/>
+    </g>
+    <g opacity=".8">
+      <ellipse cx="610" cy="54" rx="38" ry="18"/><ellipse cx="640" cy="48" rx="28" ry="21"/>
+    </g>
+  </g>
+
+  <!-- 雨 -->
+  <g id="rain" opacity="0" stroke="#dff0f7" stroke-width="2.5" stroke-linecap="round" style="transition:opacity .6s">
+    <g class="raincol">
+      <line x1="80"  y1="0" x2="66"  y2="34"/><line x1="230" y1="0" x2="216" y2="34"/>
+      <line x1="380" y1="0" x2="366" y2="34"/><line x1="530" y1="0" x2="516" y2="34"/>
+      <line x1="680" y1="0" x2="666" y2="34"/><line x1="830" y1="0" x2="816" y2="34"/>
+      <line x1="155" y1="0" x2="141" y2="34"/><line x1="305" y1="0" x2="291" y2="34"/>
+      <line x1="455" y1="0" x2="441" y2="34"/><line x1="605" y1="0" x2="591" y2="34"/>
+      <line x1="755" y1="0" x2="741" y2="34"/><line x1="905" y1="0" x2="891" y2="34"/>
+      <line x1="985" y1="0" x2="971" y2="34"/><line x1="1060" y1="0" x2="1046" y2="34"/>
+    </g>
+  </g>
+
+  <!-- ========== 遠景：工廠（燃燒化石燃料） ========== -->
+  <g id="factory" opacity="0" transform="translate(4,100) scale(0.72)" style="transition:opacity .9s">
+    <g id="smoke" fill="#8d8378">
+      <ellipse cx="42"  cy="276" rx="17" ry="13" opacity=".55"/>
+      <ellipse cx="54"  cy="246" rx="23" ry="17" opacity=".42"/>
+      <ellipse cx="72"  cy="214" rx="23" ry="16" opacity=".3"/>
+      <ellipse cx="96"  cy="180" rx="26" ry="18" opacity=".2"/>
+      <ellipse cx="100" cy="286" rx="15" ry="11" opacity=".5"/>
+      <ellipse cx="112" cy="258" rx="21" ry="15" opacity=".36"/>
+    </g>
+    <rect x="30"  y="292" width="20" height="66" fill="#9a8678"/>
+    <rect x="90"  y="300" width="18" height="58" fill="#8b7868"/>
+    <rect x="14"  y="326" width="112" height="32" fill="#a89584"/>
+    <rect x="52"  y="336" width="12" height="12" fill="#6d5c50"/>
+    <rect x="72"  y="336" width="12" height="12" fill="#6d5c50"/>
+  </g>
+
+  <!-- ========== 遠景：冰川（會融化） ========== -->
+  <g id="glacier" style="transition:transform 1.2s ease,opacity 1s" transform-origin="770px 358px">
+    <path d="M700 358 L742 300 L768 326 L800 282 L838 330 L866 358 Z" fill="#eaf6fb"/>
+    <path d="M768 326 L800 282 L838 330 Z" fill="#cde8f3"/>
+    <path d="M700 358 L742 300 L760 320 L740 358 Z" fill="#dff0f8"/>
+  </g>
+  <g id="melt" opacity="0" fill="#9fd4e6" style="transition:opacity .9s">
+    <circle cx="752" cy="352" r="3.5"/><circle cx="812" cy="348" r="3"/><circle cx="786" cy="356" r="2.6"/>
+  </g>
+
+  <!-- ========== 遠處潟湖水面 ========== -->
+  <rect x="0" y="352" width="1140" height="92" fill="url(#gFar)"/>
+
+  <!-- ============ 城市（會整組下陷） ============ -->
+  <g id="cityGroup" style="transition:transform 1.1s cubic-bezier(.4,0,.2,1)">
+
+    <!-- 聖馬可鐘樓 Campanile -->
+    <g>
+      <polygon points="151,52 110,120 192,120" fill="#4e8f73"/>
+      <polygon points="151,52 151,120 192,120" fill="#3f7a61"/>
+      <rect x="112" y="118" width="78" height="36" fill="#e3d6bd"/>
+      <rect x="126" y="126" width="14" height="22" rx="7" fill="#6b5a46"/>
+      <rect x="146" y="126" width="14" height="22" rx="7" fill="#6b5a46"/>
+      <rect x="166" y="126" width="14" height="22" rx="7" fill="#6b5a46"/>
+      <rect x="120" y="152" width="62" height="288" fill="#b4553f"/>
+      <rect x="120" y="152" width="18" height="288" fill="#c16349"/>
+      <rect x="170" y="152" width="12" height="288" fill="#9c4634"/>
+      <rect x="138" y="190" width="7" height="230" fill="#a24c38" opacity=".7"/>
+      <rect x="156" y="190" width="7" height="230" fill="#a24c38" opacity=".7"/>
+    </g>
+
+    <!-- 聖馬可大教堂 Basilica -->
+    <g>
+      <rect x="200" y="306" width="142" height="134" fill="#eadfc7"/>
+      <circle cx="228" cy="306" r="25" fill="#cbb792"/><rect x="226" y="268" width="4" height="16" fill="#9d8a66"/>
+      <circle cx="271" cy="300" r="29" fill="#d7c4a0"/><rect x="269" y="258" width="4" height="18" fill="#9d8a66"/>
+      <circle cx="314" cy="306" r="25" fill="#cbb792"/><rect x="312" y="268" width="4" height="16" fill="#9d8a66"/>
+      <path d="M208 440 v-60 a16 16 0 0 1 32 0 v60 z" fill="#b9a67f"/>
+      <path d="M255 440 v-60 a16 16 0 0 1 32 0 v60 z" fill="#b9a67f"/>
+      <path d="M302 440 v-60 a16 16 0 0 1 32 0 v60 z" fill="#b9a67f"/>
+    </g>
+
+    <!-- 運河邊的宮殿列 Palazzi -->
+    <g>
+      <rect x="350" y="272" width="92" height="168" fill="#ddb98a"/>
+      <rect x="350" y="272" width="92" height="9" fill="#c9a375"/>
+      <rect x="446" y="298" width="84" height="142" fill="#cf9070"/>
+      <rect x="446" y="298" width="84" height="9" fill="#b97c5e"/>
+      <rect x="534" y="252" width="80" height="188" fill="#e4cfa4"/>
+      <rect x="534" y="252" width="80" height="9" fill="#cdb98e"/>
+      <rect x="618" y="312" width="84" height="128" fill="#d1a37c"/>
+      <rect x="618" y="312" width="84" height="9" fill="#bb8c67"/>
+      <!-- 拱窗 -->
+      <g fill="#7a614a">
+        <path d="M364 330 v-22 a9 9 0 0 1 18 0 v22 z"/><path d="M394 330 v-22 a9 9 0 0 1 18 0 v22 z"/>
+        <path d="M364 388 v-22 a9 9 0 0 1 18 0 v22 z"/><path d="M394 388 v-22 a9 9 0 0 1 18 0 v22 z"/>
+        <path d="M460 350 v-20 a9 9 0 0 1 18 0 v20 z"/><path d="M492 350 v-20 a9 9 0 0 1 18 0 v20 z"/>
+        <path d="M460 404 v-20 a9 9 0 0 1 18 0 v20 z"/><path d="M492 404 v-20 a9 9 0 0 1 18 0 v20 z"/>
+        <path d="M548 310 v-22 a9 9 0 0 1 18 0 v22 z"/><path d="M580 310 v-22 a9 9 0 0 1 18 0 v22 z"/>
+        <path d="M548 370 v-22 a9 9 0 0 1 18 0 v22 z"/><path d="M580 370 v-22 a9 9 0 0 1 18 0 v22 z"/>
+        <path d="M632 364 v-20 a9 9 0 0 1 18 0 v20 z"/><path d="M664 364 v-20 a9 9 0 0 1 18 0 v20 z"/>
+      </g>
+      <!-- 柱廊（鴨子最後會抱這根柱子） -->
+      <rect id="column" x="726" y="300" width="20" height="140" fill="#ded0b4"/>
+      <rect x="720" y="292" width="32" height="12" rx="3" fill="#c9b894"/>
+      <circle cx="736" cy="286" r="9" fill="#b7a684"/>
+    </g>
+
+    <!-- 地面（fondamenta 廣場鋪面） + 岸壁 -->
+    <rect x="0" y="436" width="1140" height="9" fill="#d8caaa"/>
+    <rect x="0" y="445" width="1140" height="175" fill="#bcab8c"/>
+    <g stroke="#ab9a7c" stroke-width="1.6" opacity=".6">
+      <line x1="0" y1="466" x2="1140" y2="466"/><line x1="0" y1="494" x2="1140" y2="494"/>
+      <line x1="120" y1="445" x2="120" y2="533"/><line x1="330" y1="445" x2="330" y2="533"/>
+      <line x1="540" y1="445" x2="540" y2="533"/><line x1="760" y1="445" x2="760" y2="533"/>
+    </g>
+
+    <!-- 抽水井（超抽地下水） -->
+    <g id="pumpRig" opacity="0" style="transition:opacity .7s">
+      <rect x="872" y="445" width="9" height="175" fill="#6f6257"/>
+      <rect x="854" y="404" width="46" height="34" rx="4" fill="#7d6e60"/>
+      <rect x="862" y="380" width="30" height="26" fill="#8d7d6d"/>
+      <circle id="pumpWheel" cx="877" cy="393" r="11" fill="#5c5048"/>
+      <rect x="874" y="388" width="6" height="10" fill="#c9b894"/>
+      <polygon points="862,445 892,445 886,470 868,470" fill="#6f6257"/>
+      <g id="pumpDrops" fill="#7fc6de" opacity="0">
+        <circle cx="877" cy="500" r="4"/><circle cx="877" cy="522" r="3.4"/><circle cx="877" cy="542" r="2.8"/>
+      </g>
+    </g>
+
+    <!-- 下陷箭頭（地層壓密） -->
+    <g id="sinkArrows" opacity="0" style="transition:opacity .6s">
+      <g stroke="#8a5a3a" stroke-width="3" stroke-linecap="round" fill="none">
+        <path d="M250 470 v26 M242 490 l8 9 8-9"/>
+        <path d="M470 470 v26 M462 490 l8 9 8-9"/>
+        <path d="M660 470 v26 M652 490 l8 9 8-9"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ========== 1900 年地面高度參考線（固定不動） ========== -->
+  <g id="refGroup" opacity="0" style="transition:opacity .6s">
+    <line x1="0" y1="436" x2="1120" y2="436" stroke="#8a5a3a" stroke-width="2.5" stroke-dasharray="11 8"/>
+    <text x="12" y="429" font-size="14" font-weight="700" fill="#8a5a3a"
+          font-family="system-ui,sans-serif">1900 年地面高度</text>
+    <g id="sinkDim">
+      <line id="sinkDimLine" x1="60" y1="436" x2="60" y2="436" stroke="#8a5a3a" stroke-width="2.5"/>
+      <text id="sinkDimTxt" x="72" y="452" font-size="16" font-weight="800" fill="#8a5a3a"
+            text-anchor="start" font-family="system-ui,sans-serif"></text>
+    </g>
+  </g>
+
+  <!-- ========== 水 ========== -->
+  <g id="waterGroup" style="transition:transform 1.1s cubic-bezier(.4,0,.2,1)">
+    <rect x="-20" y="0" width="1180" height="700" fill="url(#gWater)" opacity=".78"/>
+    <g id="waveWrap">
+      <path class="wave" d="M-1000,0 q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0
+        q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0
+        q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0
+        q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0
+        q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0 q25,-9 50,0 q25,9 50,0
+        L2000,40 L-1000,40 Z" fill="#6fbcd4" opacity=".85"/>
+    </g>
+  </g>
+
+  <!-- ========== 貢多拉 ========== -->
+  <g id="gondola" style="transition:transform 1.1s cubic-bezier(.4,0,.2,1)">
+    <g class="bob">
+      <path d="M-52 0 q10 16 52 16 q42 0 52 -16 q-26 7 -52 7 q-26 0 -52 -7 z" fill="#2c2722"/>
+      <path d="M-52 0 q-10 -12 -2 -20 q6 7 6 16 z" fill="#2c2722"/>
+      <path d="M52 0 q12 -10 10 -22 l-5 1 q1 10 -8 17 z" fill="#2c2722"/>
+      <rect x="-8" y="-6" width="18" height="6" rx="2" fill="#7a3b3b"/>
+    </g>
+  </g>
+
+  <!-- ========== QQ 鴨 ========== -->
+  <g id="duck" style="transition:transform .9s cubic-bezier(.4,0,.2,1)">
+    <g class="bob" id="duckInner">
+      <!-- 身體 -->
+      <ellipse cx="0" cy="-17" rx="28" ry="21" fill="#f7d44e"/>
+      <path d="M-14 -20 q14 -12 28 0 q-14 10 -28 0 z" fill="#e8c23c"/>
+      <!-- 頭 -->
+      <circle cx="19" cy="-44" r="16" fill="#f9dc62"/>
+      <path d="M33 -44 l16 5 l-16 6 z" fill="#f08b2a"/>
+      <!-- 眼睛 -->
+      <g id="duckEyes">
+        <circle cx="22" cy="-49" r="2.9" fill="#2b2118"/>
+        <circle cx="23" cy="-50" r="1" fill="#fff"/>
+      </g>
+      <!-- 眉毛（難過時出現） -->
+      <path id="duckBrow" d="M16 -56 l12 3" stroke="#2b2118" stroke-width="2.2" stroke-linecap="round" opacity="0"/>
+      <!-- 嘴型（JS 切換） -->
+      <path id="duckMouth" d="M18 -38 q5 3 10 0" stroke="#b9792a" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- 眼淚 -->
+      <g id="duckTears" opacity="0" fill="#5fb3cc">
+        <ellipse class="tear" cx="25" cy="-40" rx="2.6" ry="4.4"/>
+        <ellipse class="tear" cx="14" cy="-42" rx="2.2" ry="3.8"/>
+      </g>
+      <!-- 冷汗 -->
+      <g id="duckSweat" opacity="0" fill="#9fd4e6">
+        <path d="M34 -57 q4 6 0 8 q-4 -2 0 -8 z"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ========== 未來情境色調 ========== -->
+  <rect id="futureTint" x="0" y="0" width="1140" height="620" fill="#5c4b8a" opacity="0"
+        style="transition:opacity .9s" pointer-events="none"/>
+
+  <!-- ============ 水位量尺（跟著城市一起下陷） ============ -->
+  <g id="gaugeGroup" style="transition:transform 1.1s cubic-bezier(.4,0,.2,1)">
+    <rect x="1000" y="280" width="20" height="252" rx="3" fill="#fffaf1" stroke="#2b2118" stroke-width="2"/>
+    <g id="gaugeTicks" stroke="#2b2118" stroke-width="2" font-family="system-ui,sans-serif"></g>
+    <!-- 廣場淹水起始線 90 cm -->
+    <g>
+      <line x1="992" y1="436" x2="1028" y2="436" stroke="#d2503c" stroke-width="3"/>
+      <text x="1030" y="433" font-size="15" font-weight="800" fill="#d2503c"
+            font-family="system-ui,sans-serif">廣場淹水線</text>
+    </g>
+    <!-- 1966 / 2019 紀錄線 -->
+    <line x1="994" y1="352.8" x2="1026" y2="352.8" stroke="#8c2f20" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <text x="1032" y="348" font-size="14" font-weight="800" fill="#8c2f20"
+          font-family="system-ui,sans-serif">1966 · 194</text>
+    <line x1="994" y1="358.4" x2="1026" y2="358.4" stroke="#b5542f" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <text x="1032" y="375" font-size="14" font-weight="800" fill="#b5542f"
+          font-family="system-ui,sans-serif">2019 · 187</text>
+  </g>
+
+  </g>
+</svg>
+
+  <!-- 讀數 -->
+  <div class="readout">
+    <div class="lbl">相對水位</div>
+    <div class="val"><span id="levelVal">0</span><small>cm</small></div>
+    <div class="sub" id="levelSub">風平浪靜</div>
+  </div>
+
+  <!-- 模式徽章 -->
+  <div class="badges">
+    <div class="badge" id="badgeClock">⏱ 淹水持續 <span id="clockVal">00</span> / 22 小時</div>
+    <div class="badge" id="badgeFreq">📅 <span id="freqYear">1900</span> 年 · 當年淹水 <span id="freqCount">0</span> 次</div>
+    <div class="badge" id="badgeFuture">🔮 2100 年預測情境</div>
+  </div>
+</div>
+
+<!-- ============ 說明卡 ============ -->
+<div class="card idle" id="card">
+  <div class="eyebrow" id="cardEyebrow">GETTING STARTED</div>
+  <h2 id="cardTitle">Pick a factor below</h2>
+  <div class="zhname" id="cardZh">從下方挑一個因素按下去</div>
+  <p id="cardBody">威尼斯歷史中心只高出平均海平面約 90 公分。只要相對水位越過這條線，聖馬可廣場就開始積水 —— 而「相對水位」會被兩件事同時推高：海往上升，以及地往下沉。按下按鈕，看看每個因素各自貢獻了多少。</p>
+  <div class="effect" id="cardEffect" style="display:none"></div>
+  <div class="src" id="cardSrc"></div>
+</div>
+
+<!-- ============ 水位組成拆解 ============ -->
+<div class="breakdown" id="breakdown"></div>
+
+<!-- ============ 九顆按鈕 ============ -->
+<div class="groups">
+
+  <div class="grp" data-g="nat">
+    <h3>Natural Factors ／ 自然因素</h3>
+    <div class="btns">
+      <button class="f" data-k="acqua" aria-pressed="false">
+        <span class="en">Acqua Alta</span><span class="zh">高潮位</span></button>
+      <button class="f" data-k="subsid" aria-pressed="false">
+        <span class="en">Natural Subsidence</span><span class="zh">自然地層下陷</span></button>
+    </div>
+  </div>
+
+  <div class="grp" data-g="hum">
+    <h3>Human Factors ／ 人為因素</h3>
+    <div class="btns">
+      <button class="f" data-k="pump" aria-pressed="false">
+        <span class="en">Pumping Out Groundwater</span><span class="zh">超抽地下水</span></button>
+      <button class="f" data-k="fossil" aria-pressed="false">
+        <span class="en">Burning Fossil Fuels</span><span class="zh">燃燒化石燃料</span></button>
+    </div>
+  </div>
+
+  <div class="grp" data-g="thr">
+    <h3>The Threats ／ 威脅數據</h3>
+    <div class="btns">
+      <button class="f" data-k="s25" aria-pressed="false">
+        <span class="en">25 cm</span><span class="zh">百年流失的高程</span></button>
+      <button class="f" data-k="freq" aria-pressed="false">
+        <span class="en">10 → 60+ /年</span><span class="zh">淹水次數暴增</span></button>
+      <button class="f" data-k="s194" aria-pressed="false">
+        <span class="en">194 cm</span><span class="zh">1966 史上最高</span></button>
+      <button class="f" data-k="s187" aria-pressed="false">
+        <span class="en">187 cm</span><span class="zh">2019 史上第二</span></button>
+      <button class="f" data-k="s53" aria-pressed="false">
+        <span class="en">53 cm</span><span class="zh">2100 預測上限</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <button class="reset" id="reset">↺ Reset ／ 全部歸零</button>
+  <span class="hint">按鈕可同時開啟多個，效果會疊加。潮位事件（Acqua Alta／194／187）取最高者，不重複相加 —— 同一時刻只會有一個潮位。</span>
+</div>
+
+<footer>
+  <b>資料來源與說明</b>
+  <ul>
+    <li>Tosi, Teatini &amp; Strozzi (2013), <i>Natural versus anthropogenic subsidence of Venice</i>, Scientific Reports 3:2710 — 百年高程流失約 25 cm；2100 年相對海平面上升推估 17–53 cm（IPCC A1B 中段情境）。</li>
+    <li>Lionello et al. (2021), <i>Venice flooding and sea level</i>, NHESS 21:2633 — 1966/11/4 潮位 194 cm，為有紀錄以來最高，該次淹水持續 22 小時。</li>
+    <li>威尼斯潮汐預報中心（Centro Previsioni e Segnalazioni Maree）／ ISPRA — 2019/11/12 潮位 187 cm，史上第二高；官方潮位分級：80–109 cm intense、110–139 cm very intense、140 cm 以上 exceptional。本頁「淹水次數」採 80 cm（廣場開始積水）門檻計算。</li>
+    <li>三項因素的百年貢獻量（自然下陷 3 cm／超抽地下水 12 cm／海平面上升 10 cm）為依上述文獻所做之示意拆解，合計 25 cm。量尺與動畫為教學示意，非工程計算結果。</li>
+  </ul>
+</footer>
+
+</div><!-- /wrap -->
+
+<script>
+/* =====================================================================
+   QQ Venice — 互動邏輯
+   ---------------------------------------------------------------------
+   水位模型（見頁尾資料來源）：
+     相對水位 level = 潮位 tide + 海平面上升 eust + 地層下陷 sink
+       tide  取已啟用潮位事件的「最大值」（同一時刻只有一個潮位）
+       eust  累加（化石燃料 +10、2100 情境 +53）
+       sink  累加（自然下陷 +3、超抽地下水 +12）
+     視覺上：tide+eust 讓「水面上升」，sink 讓「城市下沉」，
+             兩者對「水面與地面的相對關係」的效果相同，故不會重複計算。
+   ===================================================================== */
+
+const PX = 0.8;        // 1 cm = 0.8 px
+const BASE_Y = 508;    // 水位 0 cm 時的水面 y 座標
+const PAVE_Y = 436;    // 廣場鋪面 y 座標（= 90 cm）
+const PIAZZA_CM = 90;  // 廣場高程（高出平均海平面 90 cm）
+
+/* ---------- 九個按鈕的資料 ---------- */
+const DATA = {
+  acqua:{g:'nat',en:'Acqua Alta',zh:'高潮位',
+    body:'秋冬季節，南風把亞得里亞海的海水沿著海岸往北推進潟湖，再疊加天文大潮與低氣壓，水位短時間內暴漲，海水直接從下水道與岸邊倒灌，淹進街道與廣場。這是威尼斯的季節性自然現象，不是新鮮事 —— 真正改變的是它現在淹得更頻繁、更深。',
+    eff:'潮位 +110 cm',src:'官方潮位分級中，110 cm 以上屬 very intense 等級。'},
+  subsid:{g:'nat',en:'Natural Subsidence',zh:'自然地層下陷',
+    body:'威尼斯建在潟湖的鬆軟沉積物上。這些泥沙在自身重量下持續壓密，加上亞得里亞板塊正緩慢隱沒到亞平寧山脈之下，整座城市本來就會自然下沉。這部分不是人造成的，也停不下來，但速度很慢。',
+    eff:'城市下陷 3 cm（百年累計）',src:'目前自然下陷速率約 0.9 ± 0.7 mm／年（Tosi et al., 2013）。'},
+  pump:{g:'hum',en:'Pumping Out Groundwater',zh:'超抽地下水',
+    body:'20 世紀中期，鄰近的馬爾蓋拉（Marghera）工業區為了供水而大量抽取地下水，地下含水層的壓力下降，上方地層被壓實，城市下沉速度因此急遽加快 —— 遠超過自然速率。義大利在 1970 年代立法禁止抽取後，下沉才大幅趨緩。',
+    eff:'城市下陷 12 cm（百年累計）',src:'百年 15 cm 的地層下陷中，主因為工業區抽取地下水（Tosi et al., 2013）。這是人為、且原本可以避免的那一部分。'},
+  fossil:{g:'hum',en:'Burning Fossil Fuels',zh:'燃燒化石燃料',
+    body:'溫室氣體造成全球暖化，兩極與高山冰層融化、海水受熱膨脹，全球海平面整體上升。威尼斯不需要再多沉一公分，光是海往上升，同樣高度的潮水就能淹得更進來、待得更久。',
+    eff:'海平面 +10 cm（百年累計）',src:'百年 25 cm 高程流失中，10 cm 來自海平面上升（Tosi et al., 2013）。'},
+  s25:{g:'thr',en:'25 cm',zh:'百年流失的高程',
+    body:'3 cm 自然下陷 ＋ 12 cm 超抽地下水 ＋ 10 cm 海平面上升 ＝ 25 cm。注意中間那一項：將近一半是人為超抽地下水造成的。如果當年沒有抽，威尼斯今天會比現在高出 12 公分 —— 那正好是許多次淹水與不淹水的差別。',
+    eff:'同時啟動三項下沉與上升因素',src:'Tosi et al. (2013)：過去一世紀威尼斯損失約 25 cm 高程。'},
+  freq:{g:'thr',en:'10 → 60+ times a year',zh:'淹水次數暴增',
+    body:'一個世紀前，威尼斯一年淹不到 10 次；現在一年超過 60 次。關鍵在於：潮汐本身並沒有變大 —— 變的是城市相對海平面變低了。同樣高度的一波潮水，一百年前漫不過岸，現在就淹進廣場。這張圖會從 1900 年跑到現在，你會看到脈動越來越密。',
+    eff:'淹水頻率動畫：1900 → 今日',src:'以 80 cm（聖馬可廣場開始積水）為門檻計算。若改以 110 cm 門檻，則是由約三年一次上升到每年數次至數十次。'},
+  s194:{g:'thr',en:'194 cm',zh:'1966 史上最高潮位',
+    body:'1966 年 11 月 4 日，威尼斯出現有紀錄以來最高的潮位 194 公分，全城淹水持續 22 小時。這場災難是整個威尼斯防洪政策的分水嶺 —— 它直接促成了後來的特別立法，以及潟湖入口的 MOSE 活動式擋潮閘門計畫。',
+    eff:'潮位拉到 194 cm · 淹水 22 小時',src:'Lionello et al. (2021), NHESS 21:2633。'},
+  s187:{g:'thr',en:'187 cm',zh:'2019 史上第二高',
+    body:'2019 年 11 月 12 日，潮位達 187 公分，是威尼斯史上第二高，造成兩人死亡、約十億美元損失，聖馬可大教堂再次泡水。那個月威尼斯連續遭遇一整串異常高潮，其中數次超過 140 公分 —— 不是單一事件，而是一整個月的連續打擊。',
+    eff:'潮位拉到 187 cm',src:'威尼斯潮汐預報中心；Lionello et al. (2021)。'},
+  s53:{g:'thr',en:'53 cm',zh:'2100 年預測上限',
+    body:'綜合 IPCC 情境與地層下陷，2100 年前威尼斯的相對海平面可能上升 17 到 53 公分，53 公分是這個區間的上限。如果走到上限 —— 看看量尺：今天被稱為「異常高潮」的水位，到時候會變成日常。',
+    eff:'海平面基準 +53 cm',src:'Tosi et al. (2013)，採 IPCC A1B 中段情境，時間點為 2100 年。'}
+};
+
+/* ---------- 狀態 ---------- */
+const state = {acqua:false,subsid:false,pump:false,fossil:false,freq:false,s194:false,s187:false,s53:false};
+
+/* ---------- DOM 快取 ---------- */
+const $ = id => document.getElementById(id);
+const cityGroup=$('cityGroup'), gaugeGroup=$('gaugeGroup'), waterGroup=$('waterGroup');
+const duck=$('duck'), duckInner=$('duckInner'), gondola=$('gondola');
+const levelVal=$('levelVal'), levelSub=$('levelSub'), breakdown=$('breakdown');
+
+/* ---------- 量尺刻度（JS 產生，避免手寫算錯） ---------- */
+(function buildTicks(){
+  const g=$('gaugeTicks'), NS='http://www.w3.org/2000/svg';
+  [0,50,100,150,200,250].forEach(cm=>{
+    const y=BASE_Y-cm*PX;
+    const ln=document.createElementNS(NS,'line');
+    ln.setAttribute('x1',1000); ln.setAttribute('y1',y); ln.setAttribute('x2',1020); ln.setAttribute('y2',y);
+    g.appendChild(ln);
+    const tx=document.createElementNS(NS,'text');
+    tx.setAttribute('x',994); tx.setAttribute('y',y+5); tx.setAttribute('text-anchor','end');
+    tx.setAttribute('font-size','17'); tx.setAttribute('font-weight','700');
+    tx.setAttribute('fill','#2b2118'); tx.setAttribute('stroke','none');
+    tx.textContent=cm;
+    g.appendChild(tx);
+  });
+})();
+
+/* ---------- QQ 眼（難過時替換圓眼） ---------- */
+const qqEyes=(function(){
+  const NS='http://www.w3.org/2000/svg';
+  const g=document.createElementNS(NS,'g');
+  g.setAttribute('opacity','0');
+  g.setAttribute('stroke','#2b2118'); g.setAttribute('stroke-width','2.1');
+  g.setAttribute('fill','none'); g.setAttribute('stroke-linecap','round');
+  // ><  形狀的閉眼
+  const p1=document.createElementNS(NS,'path'); p1.setAttribute('d','M18 -46 l4 -5 l4 5');
+  g.appendChild(p1);
+  duckInner.appendChild(g);
+  return g;
+})();
+
+/* ---------- 計算目前水位組成 ---------- */
+let freqTide=0;                       // 淹水頻率模式產生的脈動潮位
+function compute(){
+  let tide=0;
+  if(state.acqua) tide=Math.max(tide,110);
+  if(state.s187)  tide=Math.max(tide,187);
+  if(state.s194)  tide=Math.max(tide,194);
+  if(state.freq)  tide=Math.max(tide,freqTide);
+  let eust=0; if(state.fossil) eust+=10; if(state.s53) eust+=53;
+  let sink=0; if(state.subsid) sink+=3;  if(state.pump) sink+=12;
+  return {tide,eust,sink,level:tide+eust+sink};
+}
+
+/* ---------- 鴨子的五個階段 ---------- */
+const MOUTHS=[
+  'M18 -38 q5 3 10 0',      // 0 微笑
+  'M18 -37 l10 0',          // 1 面無表情
+  'M18 -36 q5 -3 10 0',     // 2 皺眉
+  'M18 -35 q5 -6 10 0',     // 3 QQ
+  'M17 -37 q6 9 12 0 q-6 -3 -12 0 z' // 4 大哭
+];
+function duckStage(level){
+  const d=level-PIAZZA_CM;               // 高出廣場幾公分
+  if(d<0) return 0;
+  if(d<20) return 1;
+  if(d<50) return 2;
+  if(d<97) return 3;                     // 97 = 187-90
+  return 4;
+}
+
+/* ---------- 主繪製 ---------- */
+function render(){
+  const {tide,eust,sink,level}=compute();
+  const waterY = BASE_Y-(tide+eust)*PX;
+  const sinkPx = sink*PX;
+  const paveY  = PAVE_Y+sinkPx;
+
+  waterGroup.setAttribute('transform',`translate(0,${waterY.toFixed(1)})`);
+  cityGroup .setAttribute('transform',`translate(0,${sinkPx.toFixed(1)})`);
+  gaugeGroup.setAttribute('transform',`translate(0,${sinkPx.toFixed(1)})`);
+
+  /* 讀數 */
+  levelVal.textContent=Math.round(level);
+  const over=level-PIAZZA_CM;
+  levelSub.textContent = over<0 ? `距離淹進廣場還有 ${Math.round(-over)} cm`
+                       : over<1 ? '水剛漫上廣場'
+                       : `廣場上積水 ${Math.round(over)} cm 深`;
+
+  /* 鴨子 */
+  const floating = waterY < paveY-1;
+  const stage=duckStage(level);
+  const duckX = stage>=4 ? 748 : 778;
+  const duckY = floating ? waterY : paveY;
+  duck.setAttribute('transform',`translate(${duckX},${duckY}) scale(1.18)`);
+  $('duckMouth').setAttribute('d',MOUTHS[stage]);
+  $('duckMouth').setAttribute('fill',stage===4?'#8a4a1a':'none');
+  $('duckBrow').setAttribute('opacity',stage===2?1:0);
+  $('duckSweat').setAttribute('opacity',stage===1||stage===2?1:0);
+  $('duckTears').setAttribute('opacity',stage>=3?1:0);
+  qqEyes.setAttribute('opacity',stage>=3?1:0);
+  $('duckEyes').setAttribute('opacity',stage>=3?0:1);
+
+  /* 貢多拉浮在水面 */
+  gondola.setAttribute('transform',`translate(640,${(waterY-6).toFixed(1)})`);
+
+  /* 天氣：有潮位事件就轉陰雨，194 最猛 */
+  const storm = state.acqua||state.s194||state.s187||state.freq;
+  $('skyStorm').setAttribute('opacity', state.s194?0.92 : storm?0.5 : 0);
+  $('rain')    .setAttribute('opacity', state.s194?0.9  : storm?0.35: 0);
+  $('sun')     .setAttribute('opacity', storm?0.12:1);
+  $('clouds')  .setAttribute('opacity', storm?0.22:1);
+
+  /* 化石燃料：工廠冒煙、天空泛霾、冰川融化 */
+  $('factory').setAttribute('opacity',state.fossil?1:0);
+  $('skyHaze').setAttribute('opacity',state.fossil?0.2:0);
+  $('glacier').setAttribute('transform',state.fossil?'scale(0.42)':'scale(1)');
+  $('melt')   .setAttribute('opacity',state.fossil?1:0);
+
+  /* 抽地下水：抽水機出現 */
+  $('pumpRig')  .setAttribute('opacity',state.pump?1:0);
+  $('pumpDrops').setAttribute('opacity',state.pump?1:0);
+
+  /* 下陷：箭頭 + 1900 參考線 + 尺寸標註 */
+  $('sinkArrows').setAttribute('opacity',sink>0?1:0);
+  $('refGroup')  .setAttribute('opacity',sink>0?1:0);
+  $('sinkDimLine').setAttribute('y2',(PAVE_Y+sinkPx).toFixed(1));
+  $('sinkDimTxt') .setAttribute('y',(PAVE_Y+sinkPx+16).toFixed(1));
+  $('sinkDimTxt') .textContent = sink>0?`↓ ${sink} cm`:'';
+
+  /* 2100 情境色調 */
+  $('futureTint').setAttribute('opacity',state.s53?0.1:0);
+
+  /* 徽章 */
+  $('badgeClock') .classList.toggle('on',state.s194);
+  $('badgeFreq')  .classList.toggle('on',state.freq);
+  $('badgeFuture').classList.toggle('on',state.s53);
+
+  drawBreakdown(tide,eust,sink,level);
+}
+
+/* ---------- 水位組成拆解列 ---------- */
+function drawBreakdown(tide,eust,sink,level){
+  const t=[];
+  if(tide>0){
+    let who='潮位';
+    if(state.s194&&tide===194) who='1966 潮位';
+    else if(state.s187&&tide===187) who='2019 潮位';
+    else if(state.freq&&tide===freqTide) who='淹水脈動';
+    else if(state.acqua) who='Acqua Alta';
+    t.push(`<span class="term nat">${who} ${Math.round(tide)}</span>`);
+  }
+  if(state.fossil) t.push('<span class="term hum">海平面上升 10</span>');
+  if(state.s53)    t.push('<span class="term thr">2100 情境 53</span>');
+  if(state.subsid) t.push('<span class="term nat">自然下陷 3</span>');
+  if(state.pump)   t.push('<span class="term hum">超抽地下水 12</span>');
+
+  breakdown.innerHTML = t.length===0
+    ? '<span class="muted">目前沒有任何因素作用中 —— 平均海平面，水面在廣場下方 90 公分處。</span>'
+    : t.join('<span class="eq">＋</span>')
+      + `<span class="eq">＝</span><span class="term"><b>${Math.round(level)} cm</b></span>`
+      + (level>PIAZZA_CM?'<span class="muted">（超過 90 cm，廣場淹水）</span>':'<span class="muted">（未達 90 cm，廣場還是乾的）</span>');
+}
+
+/* ---------- 動畫迴圈：淹水頻率 + 22 小時計時 ---------- */
+let raf=null, freqT0=0, clockT0=0;
+function loop(ts){
+  let need=false;
+
+  if(state.freq){
+    if(!freqT0) freqT0=ts;
+    const el=(ts-freqT0)/1000;
+    const p=Math.min(el/15,1);                       // 15 秒跑完 1900 → 今日
+    $('freqYear').textContent = Math.round(1900+p*125);
+    $('freqCount').textContent = Math.round(1+p*p*63);
+    const w = 0.55+p*2.2;                            // 脈動頻率隨年代加快
+    const amp= 62+p*58;                              // 脈動振幅也隨相對海平面抬高
+    freqTide = Math.max(0,Math.sin(el*w*Math.PI*2))*amp;
+    need=true;
+  } else { freqT0=0; freqTide=0; }
+
+  if(state.s194){
+    if(!clockT0) clockT0=ts;
+    const h=Math.min(22,(ts-clockT0)/11000*22);      // 11 秒走完 22 小時
+    $('clockVal').textContent=String(Math.floor(h)).padStart(2,'0');
+    if(h<22) need=true;
+  } else { clockT0=0; $('clockVal').textContent='00'; }
+
+  render();
+  raf = need ? requestAnimationFrame(loop) : null;
+}
+function kick(){ if(!raf) raf=requestAnimationFrame(loop); else render(); }
+
+/* ---------- 說明卡 ---------- */
+function showCard(k){
+  const d=DATA[k], c=$('card');
+  c.className='card '+d.g;
+  $('cardEyebrow').textContent = d.g==='nat'?'NATURAL FACTOR':d.g==='hum'?'HUMAN FACTOR':'THE THREATS';
+  $('cardTitle').textContent=d.en;
+  $('cardZh').textContent=d.zh;
+  $('cardBody').textContent=d.body;
+  $('cardEffect').style.display='inline-block';
+  $('cardEffect').textContent=d.eff;
+  $('cardSrc').textContent=d.src;
+}
+function idleCard(){
+  const c=$('card'); c.className='card idle';
+  $('cardEyebrow').textContent='GETTING STARTED';
+  $('cardTitle').textContent='Pick a factor below';
+  $('cardZh').textContent='從下方挑一個因素按下去';
+  $('cardBody').textContent='威尼斯歷史中心只高出平均海平面約 90 公分。只要相對水位越過這條線，聖馬可廣場就開始積水 —— 而「相對水位」會被兩件事同時推高：海往上升，以及地往下沉。按下按鈕，看看每個因素各自貢獻了多少。';
+  $('cardEffect').style.display='none';
+  $('cardSrc').textContent='';
+}
+
+/* ---------- 按鈕 ---------- */
+const buttons=[...document.querySelectorAll('button.f')];
+function syncButtons(){
+  const all25 = state.subsid&&state.pump&&state.fossil;
+  buttons.forEach(b=>{
+    const k=b.dataset.k;
+    const on = k==='s25' ? all25 : state[k];
+    b.setAttribute('aria-pressed',on?'true':'false');
+  });
+}
+buttons.forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.k;
+  if(k==='s25'){
+    // 巨集鈕：一次開關三個下沉／上升因素
+    const on = !(state.subsid&&state.pump&&state.fossil);
+    state.subsid=state.pump=state.fossil=on;
+  } else {
+    state[k]=!state[k];
+  }
+  showCard(k);
+  syncButtons();
+  kick();
+}));
+
+$('reset').addEventListener('click',()=>{
+  Object.keys(state).forEach(k=>state[k]=false);
+  freqTide=0; freqT0=0; clockT0=0;
+  idleCard(); syncButtons(); kick();
+});
+
+/* ---------- 啟動 ---------- */
+syncButtons();
+render();
+</script>
+
+<style>
+/* 動畫（放在最後，避免干擾上面的版面樣式） */
+.wave{animation:drift 7s linear infinite}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-200px)}}
+.bob{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-4px) rotate(-1.4deg)}}
+#smoke ellipse{animation:puff 4s ease-in-out infinite}
+#smoke ellipse:nth-child(2){animation-delay:.5s}
+#smoke ellipse:nth-child(3){animation-delay:1s}
+#smoke ellipse:nth-child(4){animation-delay:1.5s}
+#smoke ellipse:nth-child(5){animation-delay:.8s}
+#smoke ellipse:nth-child(6){animation-delay:1.3s}
+@keyframes puff{0%{transform:translateY(6px) scale(.85);opacity:.15}50%{opacity:.5}100%{transform:translateY(-16px) scale(1.25);opacity:0}}
+#rain line{animation:rainfall .8s linear infinite}
+#rain line:nth-child(1){animation-delay:-.00s}#rain line:nth-child(2){animation-delay:-.31s}
+#rain line:nth-child(3){animation-delay:-.62s}#rain line:nth-child(4){animation-delay:-.13s}
+#rain line:nth-child(5){animation-delay:-.45s}#rain line:nth-child(6){animation-delay:-.72s}
+#rain line:nth-child(7){animation-delay:-.21s}#rain line:nth-child(8){animation-delay:-.55s}
+#rain line:nth-child(9){animation-delay:-.07s}#rain line:nth-child(10){animation-delay:-.39s}
+#rain line:nth-child(11){animation-delay:-.66s}#rain line:nth-child(12){animation-delay:-.27s}
+#rain line:nth-child(13){animation-delay:-.50s}#rain line:nth-child(14){animation-delay:-.17s}
+@keyframes rainfall{from{transform:translateY(-40px)}to{transform:translateY(430px)}}
+.tear{animation:teardrop 1.8s ease-in infinite}
+.tear:nth-child(2){animation-delay:.7s}
+@keyframes teardrop{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+#pumpWheel{animation:spin 1.6s linear infinite;transform-origin:877px 393px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#pumpDrops circle{animation:drip 1.4s ease-in infinite}
+#pumpDrops circle:nth-child(2){animation-delay:.45s}
+#pumpDrops circle:nth-child(3){animation-delay:.9s}
+@keyframes drip{0%{transform:translateY(0);opacity:0}30%{opacity:.9}100%{transform:translateY(-46px);opacity:0}}
+#melt circle{animation:drip2 2.2s ease-in infinite}
+#melt circle:nth-child(2){animation-delay:.7s}
+#melt circle:nth-child(3){animation-delay:1.3s}
+@keyframes drip2{0%{transform:translateY(0);opacity:.9}100%{transform:translateY(16px);opacity:0}}
+</style>
+</body>
+</html>
